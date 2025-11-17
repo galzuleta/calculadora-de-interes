@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Interés Compuesto</title>
+    <link rel="stylesheet" href="/styles/compuesto.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar Lateral -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>💰 Calculadora Financiera</h2>
+            </div>
+            <div class="nav-items">
+                <div class="nav-item" data-section="interes-simple">
+                    <span>📊</span>
+                    Interés Simple
+                </div>
+                <div class="nav-item active" data-section="compuesto">
+                    <span>📈</span>
+                    Interés Compuesto
+                </div>
+                <div class="nav-item" data-section="amortizacion">
+                    <span>💸</span>
+                    Amortización
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <div class="container">
+                <header>
+                    <h1>Calculadora de Interés Compuesto</h1>
+                    <p>Ingresa los datos conocidos y calcula una incógnita a la vez - Solo se puede calcular una variable por ejercicio</p>
+                </header>
+
+                <!-- Sección de Interés Compuesto -->
+                <div id="compuesto" class="section active">
+                    <div class="selection-section">
+                        <div class="form-group">
+                            <label for="selectIncognitaCompuesto">¿Qué quieres calcular?</label>
+                            <select id="selectIncognitaCompuesto" class="form-select">
+                                <option value="C">Capital Inicial (C)</option>
+                                <option value="i">Tasa de interés (i)</option>
+                                <option value="n">Tiempo (n)</option>
+                                <option value="M">Monto Final (M)</option>
+                                <option value="I">Interés Compuesto (I)</option>
+                            </select>
+                        </div>
+
+                        <div class="formula-section">
+                            <div class="formula-toggle">
+                                <button type="button" class="toggle-btn active" data-mode="select">Seleccionar Fórmula</button>
+                                <button type="button" class="toggle-btn" data-mode="write">Escribir Fórmula</button>
+                            </div>
+                            
+                            <div class="formula-selector active" id="formulaSelectCompuesto">
+                                <select id="selectFormulaCompuesto" class="form-select">
+                                    <option value="M = C * (1 + i/m)^(n*m)">M = C × (1 + i/m)^(n×m)</option>
+                                    <option value="C = M / (1 + i/m)^(n*m)">C = M / (1 + i/m)^(n×m)</option>
+                                    <option value="I = M - C">I = M - C</option>
+                                    <option value="I = C * [(1 + i/m)^(n*m) - 1]">I = C × [(1 + i/m)^(n×m) - 1]</option>
+                                </select>
+                            </div>
+                            
+                            <div class="formula-writer" id="formulaWriteCompuesto">
+                                <input type="text" id="writeFormulaCompuesto" class="formula-input" placeholder="Ej: M = C * (1 + i/m)^(n*m)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campos de entrada -->
+                    <div class="input-section">
+                        <h2>Ingresa los Datos Conocidos</h2>
+                        
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label for="capitalCompuesto">Capital Inicial (C)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="capitalCompuesto" step="0.01" placeholder="Ingresa C">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tasaCompuesto">Tasa de interés anual (i)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="tasaCompuesto" step="0.01" placeholder="Ingresa i">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tiempoCompuesto">Tiempo (n)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="tiempoCompuesto" step="0.01" placeholder="Ingresa n">
+                                    <select id="tiempoUnidadCompuesto">
+                                        <option value="anios">años</option>
+                                        <option value="meses">meses</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="capitalizacion">Capitalización por año (m)</label>
+                                <div class="input-wrapper">
+                                    <select id="capitalizacion" class="form-select">
+                                        <option value="1">Anual (1)</option>
+                                        <option value="2">Semestral (2)</option>
+                                        <option value="4">Trimestral (4)</option>
+                                        <option value="6">Bimestral (6)</option>
+                                        <option value="12">Mensual (12)</option>
+                                        <option value="365">Diaria (365)</option>
+                                        <option value="0">Personalizada</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="montoCompuesto">Monto Final (M)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="montoCompuesto" step="0.01" placeholder="Se calculará">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="interesCompuesto">Interés Compuesto (I)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="interesCompuesto" step="0.01" placeholder="Se calculará">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado y Botones -->
+                    <div class="action-section">
+                        <div class="result-input">
+                            <label for="respuestaUsuarioCompuesto">Tu respuesta para <span id="incognitaNombreCompuesto">Capital (C)</span>:</label>
+                            <div class="answer-wrapper">
+                                <input type="number" id="respuestaUsuarioCompuesto" step="0.01" placeholder="Ingresa tu resultado">
+                                <span id="unidadRespuestaCompuesto" class="unit">$</span>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button id="evaluarBtnCompuesto" class="btn primary">✅ Evaluar Respuesta</button>
+                            <button id="calcularBtnCompuesto" class="btn secondary">🔍 Ver Solución</button>
+                            <button id="limpiarBtnCompuesto" class="btn outline">🔄 Limpiar Todo</button>
+                        </div>
+                    </div>
+
+                    <!-- Resultado -->
+                    <div id="resultadoCompuesto" class="resultado">
+                        Completa 4 campos para calcular la incógnita seleccionada
+                    </div>
+
+                    <!-- Ejemplos -->
+                    <div class="examples">
+                        <h3>📚 Ejercicios de Práctica:</h3>
+                        <div class="example-grid">
+                            <div class="example-card">
+                                <div class="example-content">
+                                    <h4>Ejercicio 02</h4>
+                                    <p>Luis deposita $4,000 a 5.5% anual, capitalizado trimestralmente, durante 3 años. ¿Monto final?</p>
+                                </div>
+                                <button class="btn small" data-ejemplo="ejercicio02">Cargar</button>
+                            </div>
+                            
+                            <div class="example-card">
+                                <div class="example-content">
+                                    <h4>Ejercicio María</h4>
+                                    <p>María deposita $4,200 en una cuenta que paga 5% anual, capitalizado trimestralmente, durante 2 años. ¿Monto final?</p>
+                                </div>
+                                <button class="btn small" data-ejemplo="ejercicioMaria">Cargar</button>
+                            </div>
+                            
+                            <div class="example-card">
+                                <div class="example-content">
+                                    <h4>Ejercicio Ana</h4>
+                                    <p>Ana deposita $2,500 en una cuenta que paga 6% anual, capitalizado semestralmente, durante 2 años. ¿Monto final?</p>
+                                </div>
+                                <button class="btn small" data-ejemplo="ejercicioAna">Cargar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Otras secciones -->
+                <div id="interes-simple" class="section">
+                    <div class="coming-soon">
+                        <h2>📊 Interés Simple</h2>
+                        <p>Esta funcionalidad está disponible en la sección principal.</p>
+                        <a href="index.html" class="btn primary">Ir a Interés Simple</a>
+                    </div>
+                </div>
+
+                <div id="amortizacion" class="section">
+                    <div class="coming-soon">
+                        <h2>🚧 Amortización - Próximamente</h2>
+                        <p>Estamos trabajando en esta funcionalidad.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/Javascript/compuesto.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Interés Simple</title>
+    <link rel="stylesheet" href="/styles/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar Lateral -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>💰 Calculadora Financiera</h2>
+            </div>
+            <div class="nav-items">
+                <div class="nav-item active" data-section="interes-simple">
+                    <span>📊</span>
+                    Interés Simple
+                </div>
+                <div class="nav-item" data-section="compuesto">
+                    <span>📈</span>
+                    Interés Compuesto
+                </div>
+                <div class="nav-item" data-section="amortizacion">
+                    <span>💸</span>
+                    Amortización
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <div class="container">
+                <header>
+                    <h1>Calculadora de Interés Simple</h1>
+                </header>
+
+                <!-- Sección de Interés Simple -->
+                <div id="interes-simple" class="section active">
+                    <div class="selection-section">
+                        <div class="form-group">
+                            <label for="selectIncognita">¿Qué quieres calcular?</label>
+                            <select id="selectIncognita" class="form-select">
+                                <option value="C">Capital (C)</option>
+                                <option value="i">Tasa de interés (i)</option>
+                                <option value="n">Tiempo (n)</option>
+                                <option value="I">Interés Simple (I)</option>
+                                <option value="M">Monto Total (M)</option>
+                            </select>
+                        </div>
+
+                        <div class="formula-options">
+                            <div class="formula-toggle">
+                                <button type="button" class="toggle-btn active" data-mode="select">Seleccionar Fórmula</button>
+                                <button type="button" class="toggle-btn" data-mode="write">Escribir Fórmula</button>
+                            </div>
+                            
+                            <div class="formula-selector active" id="formulaSelect">
+                                <select id="selectFormula" class="form-select">
+                                    <option value="I = C * i * n">I = C × i × n</option>
+                                    <option value="M = C * (1 + i * n)">M = C × (1 + i × n)</option>
+                                    <option value="C = I / (i * n)">C = I / (i × n)</option>
+                                    <option value="C = M / (1 + i * n)">C = M / (1 + i × n)</option>
+                                    <option value="i = I / (C * n)">i = I / (C × n)</option>
+                                    <option value="i = (M / C - 1) / n">i = (M / C - 1) / n</option>
+                                    <option value="n = I / (C * i)">n = I / (C × i)</option>
+                                    <option value="n = (M / C - 1) / i">n = (M / C - 1) / i</option>
+                                </select>
+                            </div>
+                            
+                            <div class="formula-writer" id="formulaWrite">
+                                <input type="text" id="writeFormula" class="formula-input" placeholder="Ej: I = C * i * n">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Campos de entrada EN 2 FILAS LIMPIAS -->
+                    <div class="input-section">
+                        <h2>Ingresa los Datos Conocidos</h2>
+                        
+                        <!-- Primera fila: 3 campos -->
+                        <div class="input-row first-row">
+                            <div class="input-group">
+                                <label for="capital">Capital (C)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="capital" step="0.01" placeholder="Ingresa C">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tasa">Tasa de interés (i)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="tasa" step="0.01" placeholder="Ingresa i">
+                                    <select id="tasaUnidad">
+                                        <option value="anual">% anual</option>
+                                        <option value="mensual">% mensual</option>
+                                        <option value="trimestral">% trimestral</option>
+                                        <option value="semestral">% semestral</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tiempo">Tiempo (n)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="tiempo" step="0.01" placeholder="Ingresa n">
+                                    <select id="tiempoUnidad">
+                                        <option value="anios">años</option>
+                                        <option value="meses">meses</option>
+                                        <option value="trimestres">trimestres</option>
+                                        <option value="semestres">semestres</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Segunda fila: 2 campos -->
+                        <div class="input-row second-row">
+                            <div class="input-group">
+                                <label for="interes">Interés Simple (I)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="interes" step="0.01" placeholder="Se calculará automáticamente">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="monto">Monto Total (M)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="monto" step="0.01" placeholder="Se calculará automáticamente">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado y Botones -->
+                    <div class="action-section">
+                        <div class="result-input">
+                            <label for="respuestaUsuario">Tu respuesta para <span id="incognitaNombre">Capital (C)</span>:</label>
+                            <div class="answer-wrapper">
+                                <input type="number" id="respuestaUsuario" step="0.01" placeholder="Ingresa tu resultado">
+                                <span id="unidadRespuesta" class="unit">$</span>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button id="evaluarBtn" class="btn primary">✅ Evaluar Respuesta</button>
+                            <button id="calcularBtn" class="btn secondary">🔍 Ver Solución</button>
+                            <button id="limpiarBtn" class="btn outline">🔄 Limpiar Todo</button>
+                        </div>
+                    </div>
+
+                    <!-- Resultado -->
+                    <div id="resultado" class="resultado">
+                        Completa al menos 3 campos para calcular
+                    </div>
+
+                    <!-- Ejemplos -->
+                    <div class="examples">
+                        <h3>📚 Ejemplos de práctica:</h3>
+                        <div class="example-grid">
+                            <div class="example-card">
+                                <div class="example-content">
+                                    <h4>🏦 Préstamo</h4>
+                                    <p>Fernando pide $2400 al 10% anual por 2 años. ¿Monto total?</p>
+                                </div>
+                                <button class="btn small" data-ejemplo="prestamo">Cargar</button>
+                            </div>
+                            
+                            <div class="example-card">
+                                <div class="example-content">
+                                    <h4>💼 Inversión</h4>
+                                    <p>María deposita $4800 al 5% trimestral por 14 meses. ¿Interés?</p>
+                                </div>
+                                <button class="btn small" data-ejemplo="inversion">Cargar</button>
+                            </div>
+                            
+                            <div class="example-card">
+                                <div class="example-content">
+                                    <h4>🎯 Ahorro</h4>
+                                    <p>Alfredo necesita $3750 en 2.5 años al 10% anual. ¿Capital?</p>
+                                </div>
+                                <button class="btn small" data-ejemplo="ahorro">Cargar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Otras secciones -->
+                <div id="compuesto" class="section">
+                    <div class="coming-soon">
+                        <h2>📈 Interés Compuesto</h2>
+                        <p>Esta funcionalidad está disponible en la sección especializada.</p>
+                        <a href="compuesto.html" class="btn primary">Ir a Interés Compuesto</a>
+                    </div>
+                </div>
+
+                <div id="amortizacion" class="section">
+                    <div class="coming-soon">
+                        <h2>🚧 Amortización - Próximamente</h2>
+                        <p>Estamos trabajando en esta funcionalidad.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/Javascript/script.js"></script>
+</body>
+</html>
