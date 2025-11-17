@@ -41,14 +41,55 @@ document.addEventListener('DOMContentLoaded', function() {
         'C': '$', 'i': '%', 'n': 'años', 'M': '$', 'I': '$'
     };
 
-    // Fórmulas correctas
+    // Fórmulas correctas para cada incógnita
     const formulasCorrectas = {
-        'C': 'C = M / (1 + i/m)^(n×m)',
-        'i': 'i = m × [(M/C)^(1/(n×m)) - 1]',
-        'n': 'n = log(M/C) / (m × log(1 + i/m))',
-        'M': 'M = C × (1 + i/m)^(n×m)',
-        'I': 'I = M - C = C × [(1 + i/m)^(n×m) - 1]'
+        'C': 'C = M / (1 + i/m)^(n*m)',
+        'i': 'i = m * [(M/C)^(1/(n*m)) - 1]',
+        'n': 'n = log(M/C) / (m * log(1 + i/m))',
+        'M': 'M = C * (1 + i/m)^(n*m)',
+        'I': 'I = M - C'
     };
+
+    // Mapeo de fórmulas para el select
+    const formulasSelect = {
+        'C': 'C = M / (1 + i/m)^(n*m)',
+        'i': 'i = m * [(M/C)^(1/(n*m)) - 1]',
+        'n': 'n = log(M/C) / (m * log(1 + i/m))',
+        'M': 'M = C * (1 + i/m)^(n*m)',
+        'I': 'I = M - C'
+    };
+
+    // Función para normalizar fórmulas
+    function normalizarFormula(formula) {
+        return formula
+            .replace(/×/g, '*')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+    }
+
+    // Función para verificar si la fórmula es correcta
+    function verificarFormulaCorrecta(formulaUsuario, incognita) {
+        const formulaUsuarioNormalizada = normalizarFormula(formulaUsuario);
+        const formulaCorrectaNormalizada = normalizarFormula(formulasCorrectas[incognita]);
+        
+        // Verificar si es exactamente igual
+        if (formulaUsuarioNormalizada === formulaCorrectaNormalizada) {
+            return { esCorrecta: true, formulaCorrecta: formulasCorrectas[incognita] };
+        }
+        
+        // Para el interés, también aceptar la fórmula alternativa
+        if (incognita === 'I') {
+            const formulaAlternativa = 'I = C * [(1 + i/m)^(n*m) - 1]';
+            const formulaAlternativaNormalizada = normalizarFormula(formulaAlternativa);
+            
+            if (formulaUsuarioNormalizada === formulaAlternativaNormalizada) {
+                return { esCorrecta: true, formulaCorrecta: formulaAlternativa };
+            }
+        }
+        
+        return { esCorrecta: false, formulaCorrecta: formulasCorrectas[incognita] };
+    }
 
     // Función para cambiar modo de fórmula
     function cambiarModoFormula(modo) {
@@ -64,12 +105,12 @@ document.addEventListener('DOMContentLoaded', function() {
         if (modo === 'select') {
             formulaSelect.style.display = 'block';
             formulaWrite.style.display = 'none';
-            actualizarFormulaSugerida();
+            actualizarFormulaSelect();
         } else {
             formulaSelect.style.display = 'none';
             formulaWrite.style.display = 'block';
             if (!writeFormulaInput.value.trim()) {
-                writeFormulaInput.value = 'M = C * (1 + i/m)^(n*m)';
+                writeFormulaInput.value = '';
             }
         }
     }
@@ -77,6 +118,26 @@ document.addEventListener('DOMContentLoaded', function() {
     // Función para obtener fórmula correcta
     function obtenerFormulaCorrecta() {
         return formulasCorrectas[incognitaActual];
+    }
+
+    // Función para actualizar el select de fórmulas
+    function actualizarFormulaSelect() {
+        const formulaParaIncognita = formulasSelect[incognitaActual];
+        
+        if (formulaParaIncognita) {
+            let encontrada = false;
+            for (let i = 0; i < selectFormula.options.length; i++) {
+                if (selectFormula.options[i].value === formulaParaIncognita) {
+                    selectFormula.selectedIndex = i;
+                    encontrada = true;
+                    break;
+                }
+            }
+            
+            if (!encontrada && selectFormula.options.length > 0) {
+                selectFormula.selectedIndex = 0;
+            }
+        }
     }
 
     // Función para limpiar campos
@@ -87,13 +148,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         selectIncognita.value = 'C';
-        selectFormula.value = 'M = C * (1 + i/m)^(n*m)';
         incognitaActual = 'C';
         tiempoUnidadSelect.value = 'anios';
         capitalizacionSelect.value = '1';
         
         actualizarInterfaz();
-        resultadoDiv.textContent = 'Completa 4 campos para calcular la incógnita seleccionada';
+        resultadoDiv.textContent = 'Completa 3 campos para calcular automáticamente';
         resultadoDiv.className = 'resultado';
         
         cambiarModoFormula('select');
@@ -141,25 +201,88 @@ document.addEventListener('DOMContentLoaded', function() {
         // Validar todos los campos
         [capitalInput, tasaInput, tiempoInput, montoInput, interesInput].forEach(validarCampo);
         
-        // Actualizar fórmula sugerida solo en modo selección
+        // Calcular automáticamente si hay suficientes datos (3 campos)
+        if (contarCamposLlenos() >= 3) {
+            calcularValoresAutomaticos();
+        }
+        
+        // Actualizar fórmula en modo selección
         if (formulaMode === 'select') {
-            actualizarFormulaSugerida();
+            actualizarFormulaSelect();
         }
     }
 
-    // Actualizar fórmula sugerida
-    function actualizarFormulaSugerida() {
-        selectFormula.value = obtenerFormulaCorrecta();
+    // Calcular valores automáticamente
+    function calcularValoresAutomaticos() {
+        const C = capitalInput.value ? parseFloat(capitalInput.value) : null;
+        const i = tasaInput.value ? parseFloat(tasaInput.value) / 100 : null;
+        const n = tiempoInput.value ? convertirTiempoAnios(
+            parseFloat(tiempoInput.value),
+            tiempoUnidadSelect.value
+        ) : null;
+        const m = obtenerCapitalizacion();
+        const M = montoInput.value ? parseFloat(montoInput.value) : null;
+        const I = interesInput.value ? parseFloat(interesInput.value) : null;
+
+        // Solo calcular si los valores son válidos (mayor a 0)
+        const C_valido = C && C > 0;
+        const i_valido = i && i > 0;
+        const n_valido = n && n > 0;
+        const m_valido = m && m > 0;
+        const M_valido = M && M > 0;
+        const I_valido = I && I > 0;
+
+        // Contar campos llenos
+        const camposLlenos = [C_valido, i_valido, n_valido, M_valido, I_valido].filter(Boolean).length;
+
+        // Solo calcular si hay al menos 3 campos llenos
+        if (camposLlenos >= 3) {
+            // Calcular M si hay C, i, n y no es la incógnita seleccionada
+            if (C_valido && i_valido && n_valido && m_valido && !M_valido && incognitaActual !== 'M') {
+                const montoCalculado = C * Math.pow(1 + i/m, n*m);
+                montoInput.value = montoCalculado.toFixed(2);
+            }
+
+            // Calcular I si hay M y C y no es la incógnita seleccionada
+            if (M_valido && C_valido && !I_valido && incognitaActual !== 'I') {
+                const interesCalculado = M - C;
+                interesInput.value = interesCalculado.toFixed(2);
+            }
+
+            // Calcular I si hay C, i, n y no es la incógnita seleccionada
+            if (C_valido && i_valido && n_valido && m_valido && !I_valido && incognitaActual !== 'I') {
+                const interesCalculado = C * (Math.pow(1 + i/m, n*m) - 1);
+                interesInput.value = interesCalculado.toFixed(2);
+            }
+
+            // Calcular M si hay C e I y no es la incógnita seleccionada
+            if (C_valido && I_valido && !M_valido && incognitaActual !== 'M') {
+                const montoCalculado = C + I;
+                montoInput.value = montoCalculado.toFixed(2);
+            }
+
+            // Calcular C si hay M e I y no es la incógnita seleccionada
+            if (M_valido && I_valido && !C_valido && incognitaActual !== 'C') {
+                const capitalCalculado = M - I;
+                capitalInput.value = capitalCalculado.toFixed(2);
+            }
+
+            // Calcular C si hay M, i, n y no es la incógnita seleccionada
+            if (M_valido && i_valido && n_valido && m_valido && !C_valido && incognitaActual !== 'C') {
+                const capitalCalculado = M / Math.pow(1 + i/m, n*m);
+                capitalInput.value = capitalCalculado.toFixed(2);
+            }
+        }
     }
 
-    // Validar campos (4 campos llenos con valores > 0)
-    function validarCampos() {
+    // Validar campos para evaluación (4 campos requeridos)
+    function validarCamposParaEvaluacion() {
         const camposLlenos = contarCamposLlenos();
         
         if (camposLlenos < 4) {
             return {
                 valido: false,
-                mensaje: `Debes completar exactamente 4 campos con valores mayores a cero para calcular ${nombresVariables[incognitaActual]}.`
+                mensaje: `Para evaluar necesitas completar 4 campos con valores mayores a cero. Tienes ${camposLlenos} de 4.`
             };
         }
 
@@ -177,17 +300,8 @@ document.addEventListener('DOMContentLoaded', function() {
         return { valido: true };
     }
 
-    // Validar fórmula escrita (SOLO en modo escribir)
+    // Validar fórmula escrita - SIEMPRE permitir evaluación
     function validarFormulaEscrita() {
-        if (formulaMode === 'write') {
-            const formula = writeFormulaInput.value.trim();
-            if (!formula) {
-                return {
-                    valido: false,
-                    mensaje: 'Debes escribir una fórmula en el campo "Escribe tu fórmula"'
-                };
-            }
-        }
         return { valido: true };
     }
 
@@ -242,22 +356,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Función para evaluar respuesta
     function evaluarRespuesta() {
-        // Validar campos numéricos
-        const validacionCampos = validarCampos();
+        // Validar campos numéricos (4 campos requeridos para evaluación)
+        const validacionCampos = validarCamposParaEvaluacion();
         if (!validacionCampos.valido) {
             resultadoDiv.textContent = validacionCampos.mensaje;
             resultadoDiv.className = 'resultado incorrecto';
             return;
-        }
-
-        // Validar fórmula escrita SOLO en modo escribir
-        if (formulaMode === 'write') {
-            const validacionFormula = validarFormulaEscrita();
-            if (!validacionFormula.valido) {
-                resultadoDiv.textContent = validacionFormula.mensaje;
-                resultadoDiv.className = 'resultado incorrecto';
-                return;
-            }
         }
 
         // Validar respuesta del usuario
@@ -290,11 +394,35 @@ document.addEventListener('DOMContentLoaded', function() {
         const diferencia = Math.abs(respuestaUsuario - valorReal);
         const esCorrecto = diferencia <= (Math.abs(valorReal) * tolerancia);
 
+        // Obtener la fórmula que usó el usuario
+        let formulaUsuario = '';
+        if (formulaMode === 'select') {
+            formulaUsuario = selectFormula.value;
+        } else {
+            formulaUsuario = writeFormulaInput.value.trim();
+        }
+
+        // VERIFICAR FÓRMULA
+        const validacionFormula = verificarFormulaCorrecta(formulaUsuario, incognitaActual);
+        const formulaEsCorrecta = validacionFormula.esCorrecta;
+        const formulaCorrectaMostrar = validacionFormula.formulaCorrecta;
+
         if (esCorrecto) {
-            resultadoDiv.innerHTML = `
-                <strong>¡Correcto! 🎉 Tu respuesta es acertada.</strong>
-                <div class="formula-display">${formulaUsada} = ${valorReal.toFixed(2)}</div>
-            `;
+            if (formulaEsCorrecta) {
+                resultadoDiv.innerHTML = `
+                    <strong>¡Correcto! 🎉 Tu respuesta y fórmula son acertadas.</strong>
+                    <div class="formula-display">${formulaCorrectaMostrar} = ${valorReal.toFixed(2)}</div>
+                `;
+            } else {
+                resultadoDiv.innerHTML = `
+                    <strong>¡Correcto! 🎉 Tu respuesta es acertada.</strong>
+                    <div class="formula-display">
+                        ${formulaCorrectaMostrar} = ${valorReal.toFixed(2)}<br><br>
+                        <strong>Nota:</strong> Tu fórmula "${formulaUsuario}" no es la correcta para calcular ${nombresVariables[incognitaActual]}<br>
+                        <strong>La fórmula correcta es:</strong> ${formulaCorrectaMostrar}
+                    </div>
+                `;
+            }
             resultadoDiv.className = 'resultado correcto';
         } else {
             resultadoDiv.innerHTML = `
@@ -302,8 +430,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="formula-display">
                     El resultado correcto (${nombresVariables[incognitaActual]}): ${valorReal.toFixed(2)}<br>
                     Tu respuesta: ${respuestaUsuario.toFixed(2)}<br><br>
-                    <strong>La fórmula correcta es:</strong><br>
-                    ${formulaUsada}
+                    ${!formulaEsCorrecta ? 
+                        `<strong>Tu fórmula "${formulaUsuario}" no es correcta.</strong><br>
+                         <strong>La fórmula correcta es:</strong><br>
+                         ${formulaCorrectaMostrar}` : 
+                        `<strong>La fórmula es correcta pero el resultado no.</strong><br>
+                         ${formulaCorrectaMostrar} = ${valorReal.toFixed(2)}`
+                    }
                 </div>
             `;
             resultadoDiv.className = 'resultado incorrecto';
@@ -312,7 +445,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Función para mostrar solución
     function mostrarSolucion() {
-        const validacion = validarCampos();
+        const validacion = validarCamposParaEvaluacion();
         if (!validacion.valido) {
             resultadoDiv.textContent = validacion.mensaje;
             resultadoDiv.className = 'resultado incorrecto';
@@ -369,40 +502,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 tiempoInput.value = '2';
                 capitalizacionSelect.value = '2'; // Semestral
                 break;
-                
-            case 'inversion':
-                selectIncognita.value = 'M';
-                incognitaActual = 'M';
-                capitalInput.value = '5000';
-                tasaInput.value = '8';
-                tiempoInput.value = '3';
-                capitalizacionSelect.value = '4';
-                break;
-                
-            case 'ahorro':
-                selectIncognita.value = 'C';
-                incognitaActual = 'C';
-                montoInput.value = '10000';
-                tasaInput.value = '6';
-                tiempoInput.value = '5';
-                capitalizacionSelect.value = '12';
-                break;
-                
-            case 'crecimiento':
-                selectIncognita.value = 'i';
-                incognitaActual = 'i';
-                capitalInput.value = '2000';
-                montoInput.value = '3000';
-                tiempoInput.value = '4';
-                capitalizacionSelect.value = '2';
-                break;
         }
         
         actualizarInterfaz();
         resultadoDiv.textContent = 'Ejemplo cargado. Completa tu respuesta y evalúa.';
         resultadoDiv.className = 'resultado';
     }
-
 
     // Event Listeners
     selectIncognita.addEventListener('change', function() {
