@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Crédito Bancario</title>
+    <link rel="stylesheet" href="./styles/amortizacion.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar Lateral -->
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>💰 Calculadora Financiera</h2>
+            </div>
+            <div class="nav-items">
+                <div class="nav-item" data-section="interes-simple">
+                    <span>📊</span>
+                    Interés Simple
+                </div>
+                <div class="nav-item" data-section="compuesto">
+                    <span>📈</span>
+                    Interés Compuesto
+                </div>
+                <div class="nav-item active" data-section="amortizacion">
+                    <span>💸</span>
+                    Amortización
+                </div>
+            </div>
+        </nav>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <div class="container">
+                <header>
+                    <h1>Simulador de Crédito Bancario</h1>
+                    <p>Simula tu crédito y visualiza el plan de pagos según el sistema francés o alemán</p>
+                </header>
+
+                <!-- Sección de Amortización -->
+                <div id="amortizacion" class="section active">
+                    <div class="input-section">
+                        <h2>📋 Datos del Crédito</h2>
+                        
+                        <div class="input-grid">
+                            <div class="input-group">
+                                <label for="montoCredito">Monto del Crédito (C)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="montoCredito" step="0.01" placeholder="Ej: 10000" min="1">
+                                    <span class="unit">$</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tasaCredito">Tasa de interés anual (i)</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="tasaCredito" step="0.01" placeholder="Ej: 12" min="0.01">
+                                    <span class="unit">%</span>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tiempoCredito">Tiempo del crédito</label>
+                                <div class="input-wrapper">
+                                    <input type="number" id="tiempoCredito" step="0.01" placeholder="Ej: 5" min="0.5">
+                                    <select id="tiempoUnidadCredito">
+                                        <option value="anios">años</option>
+                                        <option value="meses">meses</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="pagosAnio">Pagos por año (m)</label>
+                                <div class="input-wrapper">
+                                    <select id="pagosAnio" class="form-select">
+                                        <option value="12">Mensual (12)</option>
+                                        <option value="6">Bimestral (6)</option>
+                                        <option value="4">Trimestral (4)</option>
+                                        <option value="2">Semestral (2)</option>
+                                        <option value="1">Anual (1)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label for="tipoTabla">Sistema de Amortización</label>
+                                <div class="input-wrapper">
+                                    <select id="tipoTabla" class="form-select">
+                                        <option value="francesa">Tabla Francesa (Cuotas Constantes)</option>
+                                        <option value="alemana">Tabla Alemana (Cuotas Decrecientes)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="button-group">
+                            <button id="calcularCredito" class="btn primary">🧮 Calcular Plan de Pagos</button>
+                            <button id="limpiarCredito" class="btn outline">🔄 Limpiar</button>
+                        </div>
+                    </div>
+
+                    <!-- Resumen del Crédito -->
+                    <div id="resumenCredito" class="resumen-section hidden">
+                        <h2>📊 Resumen del Crédito</h2>
+                        <div class="resumen-grid">
+                            <div class="resumen-card">
+                                <div class="resumen-icon">💰</div>
+                                <div class="resumen-content">
+                                    <h3>Cuota Promedio</h3>
+                                    <p id="cuotaPromedio">-</p>
+                                </div>
+                            </div>
+                            <div class="resumen-card">
+                                <div class="resumen-icon">📈</div>
+                                <div class="resumen-content">
+                                    <h3>Interés Total</h3>
+                                    <p id="interesTotal">-</p>
+                                </div>
+                            </div>
+                            <div class="resumen-card">
+                                <div class="resumen-icon">💵</div>
+                                <div class="resumen-content">
+                                    <h3>Total a Pagar</h3>
+                                    <p id="totalPagar">-</p>
+                                </div>
+                            </div>
+                            <div class="resumen-card">
+                                <div class="resumen-icon">⏱️</div>
+                                <div class="resumen-content">
+                                    <h3>Número de Cuotas</h3>
+                                    <p id="numeroCuotas">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Amortización -->
+                    <div id="tablaAmortizacion" class="tabla-section hidden">
+                        <h2>📋 Tabla de Amortización</h2>
+                        <div class="tabla-container" style="overflow-x: auto;">
+                         <table id="tablaPagos" class="tabla-pagos" style="min-width: 800px;">
+                                <thead>
+                                    <tr>
+                                        <th># Cuota</th>
+                                        <th>Saldo Inicial</th>
+                                        <th>Cuota</th>
+                                        <th>Interés</th>
+                                        <th>Amortización</th>
+                                        <th>Saldo Final</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaBody">
+                                    <!-- Las filas se generarán dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="export-buttons">
+                            <button id="exportarPDF" class="btn secondary">📄 Exportar PDF</button>
+                            <button id="exportarExcel" class="btn secondary">📊 Exportar Excel</button>
+                        </div>
+                    </div>
+
+                    <!-- Información Educativa -->
+                    <div class="info-section">
+                        <h2>💡 ¿Qué son estos sistemas?</h2>
+                        <div class="info-grid">
+                            <div class="info-card">
+                                <h3>🏛️ Sistema Francés</h3>
+                                <p><strong>Cuotas constantes:</strong> Todas las cuotas son iguales durante todo el plazo del crédito.</p>
+                                <p><strong>Composición:</strong> Al inicio pagas más intereses y menos capital, luego se invierte.</p>
+                                <p><strong>Ventaja:</strong> Presupuesto predecible cada mes.</p>
+                            </div>
+                            <div class="info-card">
+                                <h3>🇩🇪 Sistema Alemán</h3>
+                                <p><strong>Cuotas decrecientes:</strong> Las cuotas disminuyen con el tiempo.</p>
+                                <p><strong>Composición:</strong> Amortización de capital constante, intereses sobre saldo.</p>
+                                <p><strong>Ventaja:</strong> Pagas menos intereses totales.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Otras secciones -->
+                <div id="interes-simple" class="section">
+                    <div class="coming-soon">
+                        <h2>📊 Interés Simple</h2>
+                        <p>Esta funcionalidad está disponible en la sección principal.</p>
+                        <a href="index.html" class="btn primary">Ir a Interés Simple</a>
+                    </div>
+                </div>
+
+                <div id="compuesto" class="section">
+                    <div class="coming-soon">
+                        <h2>📈 Interés Compuesto</h2>
+                        <p>Esta funcionalidad está disponible en la sección especializada.</p>
+                        <a href="compuesto.html" class="btn primary">Ir a Interés Compuesto</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="./Javascript/amortizacion.js"></script>
+</body>
+</html>
